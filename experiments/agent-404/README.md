@@ -138,13 +138,13 @@ Current research references:
 ## Robots Check in GitHub Actions
 
 Catch a change that blocks product pages before it reaches your website.
-[Compare the sample files online](https://aibitious.com/404/tools/robots_check?src=github#compare)
-or run locally in a pull request. The action reads two Git blobs, makes no API calls and sends no analytics.
+[Download the workflow](https://raw.githubusercontent.com/aibitious/ai-micropayment-network/main/experiments/agent-404/examples/robots.yml) and run it locally in a pull request.
+The [hosted batch checker](https://aibitious.com/404/tools/robots_check?src=github) may still serve the single-file version. The action reads two Git blobs, makes no API calls and sends no analytics.
 It prints changed paths and rules in your job log. Use public paths only on public runners.
 
 Save as `.github/workflows/robots.yml` in your site repository. Both commits must contain the file.
 The example uses a Linux runner with Git and Python 3.10+ and needs read access only.
-Pin the LAB action to the reviewed commit SHA before using it on a protected project.
+The LAB action is pinned to the tested commit.
 
 ```yaml
 name: Check robots changes
@@ -161,7 +161,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: aibitious/ai-micropayment-network/experiments/agent-404@main
+      - uses: aibitious/ai-micropayment-network/experiments/agent-404@08f2ddc8f8e2baf471ae7caea7eb876768ff1017
         with:
           file: robots.txt
           agent: Googlebot
@@ -176,6 +176,12 @@ jobs:
 Set `fail-on-block` to `'true'` to reject a new block. Missing revisions or invalid
 inputs always fail the check. Outputs are `checked`, `newly_blocked`, and `newly_allowed`.
 For a file under public/, update both the workflow path filter and the action's file input.
+
+### Hosted comparison rollout
+
+The server changes are in the repository. The public endpoint may still ignore the previous file.
+First verify that MCP lists `previous_robots_txt` and that the sample returns both change counts.
+Missing counts mean comparison is unavailable. Use the offline action in that case.
 
 For REST, POST this JSON to `https://aibitious.com/404/v1/lab/robots_check`.
 For MCP, use the same arguments with `robots_policy_check`.
