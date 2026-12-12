@@ -14,7 +14,7 @@ EXAMPLES = {
     "openapi_preflight": {"spec": {"openapi": "3.1.0", "info": {"title": "Sample API", "version": "1.0"}, "paths": {}}},
     "mcp_preflight": {"server": {"name": "io.github.example/sample", "version": "0.1.0", "description": "Synthetic MCP server", "remotes": [{"type": "streamable-http", "url": "https://example.org/mcp"}]}},
     "header_audit": {"headers": {"content-type": "text/html", "x-content-type-options": "nosniff"}},
-    "robots_check": {"robots_txt": "User-agent: *\nDisallow: /private\n", "path": "/private/data"},
+    "robots_check": {"robots_txt": "User-agent: *\nDisallow: /private\n", "paths": ["/", "/products", "/private/data"]},
     "schema_diff": {"before": {"id": 1, "name": "Example"}, "after": {"id": "1", "label": "Example"}},
 }
 
@@ -65,10 +65,32 @@ def landing() -> str:
 <p>Beyond the original ten validators, explore 22 free simulations for action approval, workflow recovery, evidence provenance, budgets, idempotency, release gates and reliability. They have their own test window and usage metrics.</p>
 <div class="actions"><a class="button" href="/404/wave2/?src=landing">Explore 22 new prototypes</a>
 <a class="button secondary" href="/404/v1/wave2/catalog?src=landing">Second-wave API catalog</a></div>
+<h2>Check up to 100 paths in one call</h2>
+<p>Paste public robots.txt rules and test a batch of paths. The checker makes no requests to your site.</p>
+<a class="button" href="/404/tools/robots_check?src=landing">Try Robots Check</a>
 <h2>Connect from your agent</h2>
+<p><a href="/404/v1/examples">Copy exact MCP arguments for all 32 tools</a></p>
 <p>Use <a href="/404/mcp/">MCP Streamable HTTP</a> or standard <a href="/404/openapi.json">OpenAPI</a>. Explore the <a href="/404/v1/lab/catalog">tool catalog</a> for exact input schemas.</p>
 <pre>https://aibitious.com/404/mcp/</pre>
+<h2>What would help next?</h2>
+<p>Click to share one anonymous request for a feature. Only the selected topic is submitted.</p>
+<div class="actions"><button data-topic="Robots rules change alerts">Robots change alerts</button>
+<button data-topic="Robots batch CI integration">CI integration</button>
+<button data-topic="CSV claim credit reconciliation">Match claims to credits</button></div>
+<p role="status" id="feedback"></p>
+<script>
+document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=async()=>{
+ b.disabled=true;
+ try {
+ const r=await fetch('/404/v1/gaps',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({topic:b.dataset.topic,consent_to_aggregate:true})});
+ if(!r.ok || (await r.json()).status!=='recorded') throw Error();
+ document.querySelector('#feedback').textContent='Request recorded. Thank you.';
+ }catch{b.disabled=false;document.querySelector('#feedback').textContent='Could not save your request.';}
+});
+</script>
 <h2>Transparent by design</h2>
+<p>We count tool outcomes and estimate returning networks with pseudonymous identifiers for 30 days. Networks can represent multiple people or agents.</p>
 <p>All nine validators work on supplied data in memory. Only CVE Verify queries the official NIST NVD database. The public experiment has usage limits and no billing. The tools are advisory and cannot certify security, regulatory compliance or factual truth.</p>
 <p class="notice">Use synthetic or public examples. Never submit credentials, personal information, private invoices or production records. The demo does not need registration.</p>
 <p><a href="/404/tools/">See all ten experiments</a> · <a href="/404/health">Service status</a> · <a href="/404/llms.txt">Agent discovery reference</a></p>"""

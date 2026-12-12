@@ -1,0 +1,8 @@
+{
+  "name":"aibitious-404-lab",
+  "version":"0.4.0",
+  "description":"Inspect robots.txt paths and validate supplied data with AIBITIOUS 404",
+  "type":"module","exports":"./index.js","files":["index.js","README.md"],
+  "engines":{"node":">=18"},"homepage":"https://aibitious.com/404/",
+  "repository":{"type":"git","url":"git+https://github.com/aibitious/ai-micropayment-network.git","directory":"experiments/agent-404/clients"}
+}

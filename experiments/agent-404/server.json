@@ -3,7 +3,7 @@
   "name": "io.github.aibitious/agent404",
   "title": "AIBITIOUS 404 LAB - 32 Free Agent Experiments",
   "description": "32 free tools: CVE/data checks and offline agent decisions on permissions, budgets and recovery.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/aibitious/ai-micropayment-network",
     "source": "github"

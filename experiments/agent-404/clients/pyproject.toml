@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aibitious-404-lab"
+version = "0.4.0"
+description = "Inspect robots.txt paths and validate supplied data with AIBITIOUS 404"
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.urls]
+Homepage = "https://aibitious.com/404/"
+
+[tool.setuptools]
+py-modules = ["aibitious404"]

@@ -48,7 +48,7 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
         store.prune()
         yield
 
-    app = FastAPI(title='AIBITIOUS 404', version='0.3.0', lifespan=lifespan,
+    app = FastAPI(title='AIBITIOUS 404', version='0.4.0', lifespan=lifespan,
                   description='32 free tools: 10 original LAB checks and 22 second-wave decision prototypes. No payments.')
     app.state.resolver = engine
     app.state.store = store
@@ -62,6 +62,10 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
             request.scope['root_path'] = '/404'
         # Measure discovery separately from calls; never mistake these for people.
         path = request.scope.get('path', '')
+        if path.startswith('/mcp'):
+            request.state.lab_network = client_identity(request, strict=True)
+            request.state.lab_internal = bool(admin) and secrets.compare_digest(
+                request.headers.get('x-404-internal-test','').encode(),admin.encode())
         response = await call_next(request)
         path = path.rstrip('/') or '/'
         route_map = {
@@ -103,7 +107,7 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
 
     trusted_proxies = {v.strip() for v in os.environ.get('TRUSTED_PROXY_IPS', '').split(',') if v.strip()}
 
-    def client_identity(request: Request) -> str:
+    def client_identity(request: Request, strict=False):
         # Never trust X-Forwarded-For, User-Agent or X-Real-IP from arbitrary peers.
         # The Caddy gateway overwrites X-Real-IP; only its exact Docker IP is trusted.
         peer = request.client.host if request.client else 'unknown'
@@ -118,6 +122,8 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
                 else:
                     if not (parsed.is_loopback or parsed.is_multicast or parsed.is_unspecified):
                         addr = str(parsed)
+        if strict and (peer not in trusted_proxies or addr==peer or not parsed.is_global):
+            return None
         return engine.identity(addr)
 
     # Some catalog crawlers use HEAD rather than GET to validate a public URL.
@@ -194,6 +200,7 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
                 "- Streamable HTTP MCP: https://aibitious.com/404/mcp/\n"
                 "- Tools: https://aibitious.com/404/tools/ and machine-readable https://aibitious.com/404/v1/lab/catalog\n"
                 "- Wave two: https://aibitious.com/404/wave2/ and machine-readable https://aibitious.com/404/v1/wave2/catalog\n"
+                "- Exact MCP arguments: https://aibitious.com/404/v1/examples\n"
                 "- Full 32-page sitemap: https://aibitious.com/404/sitemap.xml\n"
                 "- Limits: 20 KB per validator payload; all nine validators use in-memory input only.\n"
                 "- No real secrets, personal records, financial documents or production data should be submitted.\n")
@@ -224,13 +231,18 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
 
     @app.get('/health')
     async def health():
-        return {'status': 'ok', 'service': 'aibitious-404', 'version': '0.3.0',
+        return {'status': 'ok', 'service': 'aibitious-404', 'version': '0.4.0',
                 'experiments': 10, 'wave2_prototypes': len(wave2.TOOLS)}
+
+    @app.get('/v1/examples')
+    async def examples():
+        from .contracts import NAMES, arguments
+        return {name: arguments(slug) for slug,name in NAMES.items()}
 
     @app.get('/v1/catalog')
     async def catalog():
         return {
-            'name': 'AIBITIOUS 404 LAB', 'version': '0.3.0',
+            'name': 'AIBITIOUS 404 LAB', 'version': '0.4.0',
             'description': '32 free agent tools: CVE evidence, nine offline validators, and 22 offline decision prototypes',
             'openapi': '/openapi.json', 'resolve': '/v1/resolve', 'report_gap': '/v1/gaps',
             'lab_catalog': '/v1/lab/catalog', 'lab_tools': describe_tools(),
@@ -354,6 +366,7 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
         if not secrets.compare_digest(authorization, 'Bearer '+admin):
             raise HTTPException(403, 'forbidden')
         report = store.lab_metrics()
+        report['mcp_v2'] = store.mcp_summary()
         report['discovery'] = store.discovery_metrics()
         return report
 
