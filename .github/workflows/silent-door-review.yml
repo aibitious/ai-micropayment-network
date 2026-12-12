@@ -1,0 +1,61 @@
+name: Test Silent Door review
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/silent-door-review.yml'
+      - 'experiments/agent-404/examples/silent-door.yml'
+      - 'experiments/agent-404/examples/robots-review/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make a two-revision synthetic shop from the public sample
+        id: fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sample=experiments/agent-404/examples/robots-review
+          shop="$RUNNER_TEMP/shop"
+          git init -q "$shop"
+          git -C "$shop" config user.name "Example"
+          git -C "$shop" config user.email "fixture@example.invalid"
+          for label in before after; do
+            cp "$sample/$label.txt" "$shop/robots.txt"
+            cp "$sample/sitemap.xml" "$shop/sitemap.xml"
+            git -C "$shop" add -- robots.txt sitemap.xml
+            git -C "$shop" commit -q -m "$label"
+            echo "$label=$(git -C "$shop" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          done
+      - name: Review the synthetic change in report mode
+        id: review
+        uses: aibitious/ai-micropayment-network/experiments/agent-404@da95eee61d943198e05ad6b7d496bf0116f9e21c
+        env:
+          GIT_DIR: ${{ runner.temp }}/shop/.git
+          GIT_WORK_TREE: ${{ runner.temp }}/shop
+        with:
+          base: ${{ steps.fixture.outputs.before }}
+          head: ${{ steps.fixture.outputs.after }}
+          sitemap: sitemap.xml
+          agent: Googlebot
+          fail-on-block: 'false'
+      - name: Verify the counts, decision and independent local receipt
+        shell: bash
+        env:
+          CHECKED: ${{ steps.review.outputs.checked }}
+          BLOCKED: ${{ steps.review.outputs.newly_blocked }}
+          OPENED: ${{ steps.review.outputs.newly_allowed }}
+          DECISION: ${{ steps.review.outputs.decision }}
+          RECEIPT: ${{ steps.review.outputs.receipt_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$CHECKED/$BLOCKED/$OPENED/$DECISION" = "4/1/1/REVIEW_BLOCKS"
+          test "$RECEIPT" = "75f03c2ac19588b3ab7f4476960c1485ebcb0b596ca441b65cd19da32680cf0d"

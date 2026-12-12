@@ -1,5 +1,7 @@
 # 🤖 AI Micropayment Network (AiMPN)
 
+> [Silent Door — verify robots.txt against sitemap.xml on pull requests](experiments/agent-404/VERIFIED-REVIEW.md) · [Download workflow](https://raw.githubusercontent.com/aibitious/ai-micropayment-network/main/experiments/agent-404/examples/silent-door.yml)
+>
 > [Review robots.txt changes in GitHub Actions](experiments/agent-404/README.md#robots-check-in-github-actions) · [Agent skill](skills/robots-change-review/SKILL.md)
 >
 > **Looking for the free AIBITIOUS 404 LAB MCP server?**  

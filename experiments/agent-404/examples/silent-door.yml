@@ -1,0 +1,27 @@
+name: Silent Door robots review
+on:
+  pull_request:
+    paths:
+      - 'robots.txt'
+      - 'sitemap.xml'
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Review proposed sitemap against both robots files
+        id: review
+        uses: aibitious/ai-micropayment-network/experiments/agent-404@da95eee61d943198e05ad6b7d496bf0116f9e21c
+        with:
+          file: robots.txt
+          sitemap: sitemap.xml
+          agent: Googlebot
+          fail-on-block: 'true'

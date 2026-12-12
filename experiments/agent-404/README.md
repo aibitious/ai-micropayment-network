@@ -2,7 +2,7 @@
 
 [Batch Robots Check](https://aibitious.com/404/tools/robots_check?src=github) · [32 MCP argument examples](https://aibitious.com/404/v1/examples) · [Python and Node clients](clients/README.md)
 
-[Verify a robots.txt change with Silent Door](VERIFIED-REVIEW.md) · [Run the offline example](robots_review.py)
+[Verify a robots.txt change with Silent Door](VERIFIED-REVIEW.md) · [Install the sitemap workflow](examples/silent-door.yml) · [Run the offline example](robots_review.py)
 
 **Try the public product:** [AIBITIOUS 404](https://aibitious.com/404/) · [10 original tools](https://aibitious.com/404/tools/) · [22 decision prototypes](https://aibitious.com/404/wave2/) · [REST schema](https://aibitious.com/404/openapi.json) · [MCP endpoint](https://aibitious.com/404/mcp/).
 
