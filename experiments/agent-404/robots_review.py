@@ -55,10 +55,13 @@ def sitemap_paths(raw):
 
 
 def review(folder, agent):
+    return review_blobs({name: read_input(folder, name, 524288 if name.endswith('.xml') else 56000)
+                         for name in INPUTS}, agent)
+
+
+def review_blobs(blobs, agent):
     if not re.fullmatch(r'[A-Za-z_-]{1,80}|\*', agent):
         raise ValueError('Use a crawler product token or *')
-    blobs = {name: read_input(folder, name, 524288 if name.endswith('.xml') else 56000)
-             for name in INPUTS}
     paths = sitemap_paths(blobs['sitemap.xml'])
     result = evaluate(blobs['after.txt'].decode('utf-8-sig'), paths, agent,
                       blobs['before.txt'].decode('utf-8-sig'))
