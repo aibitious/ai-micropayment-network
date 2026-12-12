@@ -134,3 +134,66 @@ Current research references:
 - **Registry:** metadata validated but **not published**. Merely hosting an MCP endpoint does not make it automatically discoverable by every AI agent.
 - **No money movement:** `x402` is deliberately disabled and no live wallet, settlement or payment collection has been configured.
 - **Caveat:** counting hashed IPs approximates API clients, not agent identities or unique users. Operators must mark smoke tests separately from organic traffic.
+
+## Robots Check in GitHub Actions
+
+Catch a change that blocks product pages before it reaches your website.
+[Compare the sample files online](https://aibitious.com/404/tools/robots_check?src=github#compare)
+or run locally in a pull request. The action reads two Git blobs, makes no API calls and sends no analytics.
+It prints changed paths and rules in your job log. Use public paths only on public runners.
+
+Save as `.github/workflows/robots.yml` in your site repository. Both commits must contain the file.
+The example uses a Linux runner with Git and Python 3.10+ and needs read access only.
+Pin the LAB action to the reviewed commit SHA before using it on a protected project.
+
+```yaml
+name: Check robots changes
+on:
+  pull_request:
+    paths: ['robots.txt']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: aibitious/ai-micropayment-network/experiments/agent-404@main
+        with:
+          file: robots.txt
+          agent: Googlebot
+          fail-on-block: 'false'
+          paths: |
+            /
+            /products/42
+            /products/public/42
+            /offers/summer
+```
+
+Set `fail-on-block` to `'true'` to reject a new block. Missing revisions or invalid
+inputs always fail the check. Outputs are `checked`, `newly_blocked`, and `newly_allowed`.
+For a file under public/, update both the workflow path filter and the action's file input.
+
+For REST, POST this JSON to `https://aibitious.com/404/v1/lab/robots_check`.
+For MCP, use the same arguments with `robots_policy_check`.
+
+```json
+{
+  "agent": "Googlebot",
+  "previous_robots_txt": "User-agent: *\nDisallow: /offers/",
+  "robots_txt": "User-agent: *\nDisallow: /products/\nAllow: /products/public/",
+  "paths": ["/", "/products/42", "/products/public/42", "/offers/summer"]
+}
+```
+
+Expected changes: one newly blocked product and one reopened offer. Omit
+`previous_robots_txt` for a single-version check. Only supply public or synthetic inputs.
+The service accepts 20 KB total, 14,000 characters and 500 lines per file, and 1–100 paths.
+Use a crawler product token (or *), not an entire user-agent header. The simulator combines
+matching groups, falls back to general rules, handles * and trailing $, and prefers the
+longest matching normalized pattern, breaking ties in favor of Allow. Invalid directives
+may be ignored. This is a bounded simulation, not an indexing prediction or permission to crawl.
+See [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html).

@@ -85,7 +85,8 @@ def _mcp_lab(ctx, slug: str, payload: dict) -> dict:
     finally:
         network, internal = _tracking(ctx)
         rest.state.store.lab_event(slug, network, 'mcp', outcome,
-                                   int((time.perf_counter()-start)*1000), internal)
+                                   int((time.perf_counter()-start)*1000), internal,
+                                   compare=slug == 'robots_check' and payload.get('previous_robots_txt') is not None)
 
 
 @mcp.tool()
@@ -139,11 +140,13 @@ async def http_headers_audit(ctx: Context, headers: dict[str, str]) -> dict:
 
 
 @mcp.tool()
-async def robots_policy_check(ctx: Context, robots_txt: str, agent: str = '*', path: str | None = None, paths: list[str] | None = None) -> dict:
-    """Evaluate supplied robots.txt for one path or up to 100 paths in one call. Not a legal scraping permission."""
+async def robots_policy_check(ctx: Context, robots_txt: str, agent: str = '*', path: str | None = None, paths: list[str] | None = None,
+                              previous_robots_txt: str | None = None) -> dict:
+    """Check up to 100 paths. Add previous_robots_txt to see newly blocked or reopened paths with rule lines."""
     payload = {'robots_txt': robots_txt, 'agent': agent}
     if path is not None: payload['path']=path
     if paths is not None: payload['paths']=paths
+    if previous_robots_txt is not None: payload['previous_robots_txt'] = previous_robots_txt
     return _mcp_lab(ctx, 'robots_check', payload)
 
 
