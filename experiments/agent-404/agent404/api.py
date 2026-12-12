@@ -357,7 +357,8 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
             # Browser demo is self-declared; it is REST but not an agent integration.
             channel = ('rest_playground' if request.headers.get(
                 'x-404-client-surface', '').lower() == 'web-playground' else 'rest')
-            store.lab_event(slug, identity, channel, outcome, ms, internal)
+            store.lab_event(slug, identity, channel, outcome, ms, internal,
+                            compare=slug == 'robots_check' and payload.get('previous_robots_txt') is not None)
 
     @app.get('/v1/lab/metrics', include_in_schema=False)
     async def lab_metrics(authorization: str = Header(default='')):

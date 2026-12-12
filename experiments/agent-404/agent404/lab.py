@@ -13,7 +13,7 @@ import json
 import math
 import re
 from urllib.parse import urlparse
-from urllib.robotparser import RobotFileParser
+from .robots_diff import evaluate
 
 class LabInputError(ValueError):
     """Invalid / unsupported experimental tool input."""
@@ -26,7 +26,7 @@ TOOLS = {
     "openapi_preflight": ("API Contract Check", "Check basic OpenAPI document completeness without network access."),
     "mcp_preflight": ("MCP Preflight", "Lint MCP server registration metadata without contacting the registry."),
     "header_audit": ("Header Audit", "Check supplied HTTP response security headers for common weaknesses."),
-    "robots_check": ("Robots Check", "Interpret supplied robots.txt for a requested agent and path."),
+    "robots_check": ("Robots Check", "Check up to 100 paths or compare two robots.txt versions to catch newly blocked pages."),
     "schema_diff": ("Schema Diff", "Compare shapes of two JSON objects and classify structural changes."),
 }
 LIMITATIONS = {
@@ -250,31 +250,20 @@ def header_audit(p):
     return _result("header_audit",f,headers_supplied=len(h))
 
 def robots_check(p):
-    rules=p.get("robots_txt");agent=p.get("agent","*");path=p.get("path","/")
-    _fail(isinstance(rules,str) and len(rules)<=14000,"robots_txt must be text of at most 14000 chars")
-    _fail(isinstance(agent,str) and 1<=len(agent)<=120,"agent must be a short user-agent string")
-    _fail(isinstance(path,str) and path.startswith("/") and len(path)<=2000,"path must start with /")
-    paths=p.get("paths")
-    if paths is not None:
-        _fail("path" not in p and isinstance(paths,list) and 1<=len(paths)<=100,
-              "Supply path or 1 to 100 paths, never both")
-        _fail(all(isinstance(x,str) and x.startswith("/") and len(x)<=2000 for x in paths),
-              "Each path must start with / and be at most 2000 characters")
-    _fail(len(rules.splitlines())<=500,"Supply no more than 500 lines")
-    f=[]
-    advanced=any("*" in line.split(":",1)[-1] or "$" in line for line in rules.splitlines()
-                 if ":" in line and line.lower().strip().startswith(("disallow:","allow:")))
-    if advanced:f.append(_finding("complex_patterns","Wildcard and end-anchor semantics may differ across crawlers","warning"))
-    parser=RobotFileParser()
-    parser.parse(rules.splitlines()[:500])
-    if paths is not None:
-        rows=[{"path":x,"allowed":bool(parser.can_fetch(agent,"https://example.invalid"+x))} for x in paths]
-        return _result("robots_check",f,agent=agent,results=rows,checked=len(rows),
-                       blocked=sum(not row["allowed"] for row in rows),
-                       note="Python RobotFileParser simulation only. No URLs fetched.")
-    allowed=bool(parser.can_fetch(agent,"https://example.invalid"+path))
-    return _result("robots_check",f,can_fetch_by_parser=allowed,agent=agent,path=path,
-                   note="Parser result is not permission to access a service")
+    _fail('paths' not in p or 'path' not in p, 'Supply path or paths, never both')
+    try:
+        details = evaluate(p.get('robots_txt'), p.get('paths', [p.get('path', '/')]),
+                           p.get('agent', '*'), p.get('previous_robots_txt'))
+    except ValueError as exc:
+        raise LabInputError(str(exc)) from exc
+    if 'paths' not in p:
+        row = details['results'][0]
+        details.update(path=row['path'], can_fetch_by_parser=row['allowed'])
+    findings = []
+    if details.get('newly_blocked'):
+        findings.append(_finding('newly_blocked', f"{details['newly_blocked']} previously allowed paths are now blocked"))
+    return _result('robots_check', findings, **details,
+                   note='Product-token simulation only. No URLs fetched. Access rules do not predict indexing.')
 
 def _shape(value, base="", depth=0, dest=None):
     if dest is None: dest={}

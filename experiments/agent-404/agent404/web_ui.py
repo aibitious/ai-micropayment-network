@@ -66,8 +66,8 @@ def landing() -> str:
 <div class="actions"><a class="button" href="/404/wave2/?src=landing">Explore 22 new prototypes</a>
 <a class="button secondary" href="/404/v1/wave2/catalog?src=landing">Second-wave API catalog</a></div>
 <h2>Check up to 100 paths in one call</h2>
-<p>Paste public robots.txt rules and test a batch of paths. The checker makes no requests to your site.</p>
-<a class="button" href="/404/tools/robots_check?src=landing">Try Robots Check</a>
+<p>Compare robots.txt before a release. Spot blocked pages and the exact rule that changed access.</p>
+<a class="button" href="/404/tools/robots_check?src=landing">Compare robots.txt</a>
 <h2>Connect from your agent</h2>
 <p><a href="/404/v1/examples">Copy exact MCP arguments for all 32 tools</a></p>
 <p>Use <a href="/404/mcp/">MCP Streamable HTTP</a> or standard <a href="/404/openapi.json">OpenAPI</a>. Explore the <a href="/404/v1/lab/catalog">tool catalog</a> for exact input schemas.</p>
@@ -112,6 +112,74 @@ def directory() -> str:
                  "Try JSON validation, CSV quality, invoice math, schema diff and API/MCP contract checks without signing up.",
                  "https://aibitious.com/404/tools/", body)
 
+def robots_compare():
+    return r"""<section class="card" id="compare">
+<h2 style="margin-top:0">Will this change block your pages?</h2>
+<p>Compare two public robots.txt files for one crawler. These examples go to the LAB API when you click Compare. No site is crawled.</p>
+<form id="diff-form">
+<div class="grid">
+<div><label for="before">Before</label><textarea rows="5" style="min-height:8rem" id="before" spellcheck="false" maxlength="14000">User-agent: *
+Disallow: /admin/
+Disallow: /offers/</textarea></div>
+<div><label for="after">After</label><textarea rows="5" style="min-height:8rem" id="after" spellcheck="false" maxlength="14000">User-agent: *
+Disallow: /admin/
+Disallow: /products/
+Allow: /products/public/</textarea></div>
+</div>
+<div class="grid">
+<div><label for="targets">Paths · one per line</label><textarea id="targets" style="min-height:9rem" required maxlength="20000">/
+/products/42
+/products/public/42
+/offers/summer
+/admin/settings</textarea></div>
+<div><label for="crawler">Crawler</label><input id="crawler" maxlength="120" required value="Googlebot" style="display:block;width:100%;padding:.75rem;font:inherit;border-radius:8px">
+<p class="muted">Use a product token or * for general rules. The two files and path list share a 20 KB limit.</p></div>
+</div>
+<div class="actions"><button type="submit">Compare access</button>
+<a href="https://github.com/aibitious/ai-micropayment-network/tree/main/experiments/agent-404#robots-check-in-github-actions">Run offline in GitHub Actions ↗</a></div>
+</form>
+<div id="diff-result" aria-live="polite"></div></section>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const form = byId('diff-form'), out = byId('diff-result');
+  let revision = 0;
+  form.addEventListener('input', () => {revision++; out.replaceChildren()});
+  form.addEventListener('submit',async e => {
+    e.preventDefault();
+    const id = ++revision;
+    const body = JSON.stringify({previous_robots_txt:byId('before').value,robots_txt:byId('after').value,
+      agent:byId('crawler').value.trim(),paths:byId('targets').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)});
+    out.textContent='Comparing…';
+    const button = form.querySelector('button');
+    button.disabled=true;
+    try {
+      const res = await fetch('/404/v1/lab/robots_check',{method:'POST',
+        headers:{'Content-Type':'application/json','X-404-Client-Surface':'web-playground'},body});
+      const data = await res.json();
+      if(id !== revision) return;
+      if(!res.ok){out.textContent=String(data.detail || 'Check the input and try again.');return}
+      const d=data.details;
+      const title=document.createElement('h3');
+      title.textContent=d.newly_blocked+' newly blocked · '+d.newly_allowed+' reopened · '+d.checked+' checked';
+      out.replaceChildren(title);
+      for(const row of d.results){
+        const line=document.createElement('div'), label=document.createElement('strong');
+        line.style.cssText='padding:.7rem 0;border-top:1px solid #345e73;overflow-wrap:anywhere';
+        label.style.color=({blocked:'#ffac92',opened:'#92e7c7'})[row.change]||'#b7c8da';
+        label.textContent=({blocked:'Newly blocked',opened:'Reopened'})[row.change]||(row.allowed?'Still allowed':'Still blocked');
+        line.append(label,document.createTextNode('  '+row.path));
+        const reason=document.createElement('small');
+        reason.textContent='Before · '+row.previous_rule+' → After · '+row.rule+(row.line?' (line '+row.line+')':'');
+        line.append(document.createElement('br'),reason);out.append(line);
+      }
+    } catch {if(id===revision)out.textContent='Could not compare the files. Try again.'}
+    finally {button.disabled=false}
+  });
+})();
+</script>"""
+
+
 def tool_detail(slug: str) -> str:
     title, desc = TOOLS[slug]
     sample = json.dumps(EXAMPLES[slug], indent=2, ensure_ascii=False)
@@ -119,6 +187,7 @@ def tool_detail(slug: str) -> str:
             '<h1>'+escape(title)+'</h1><p class="lead">'+escape(desc)+'</p>'
             '<p class="notice">'+escape(LIMITATIONS[slug])+
             ' Do not paste private records, credentials or production data.</p>'
+            + (robots_compare() if slug == 'robots_check' else '') +
             '<h2>Try it now</h2><p>The example is synthetic. Edit it if needed. '
             'The request is sent to the same public API used by agents.</p>'
             '<form id="demo" data-slug="'+escape(slug,quote=True)+'"><label for="payload">JSON request body</label>'

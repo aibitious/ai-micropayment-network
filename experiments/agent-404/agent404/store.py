@@ -43,6 +43,9 @@ class Store:
                     internal INTEGER NOT NULL DEFAULT 0,
                     latency_ms INTEGER NOT NULL DEFAULT 0
                 );
+                CREATE TABLE IF NOT EXISTS robots_comparisons (
+                    event_id INTEGER PRIMARY KEY REFERENCES lab_events(id) ON DELETE CASCADE
+                );
                 CREATE INDEX IF NOT EXISTS lab_events_tool_at ON lab_events(tool,at);
                 CREATE TABLE IF NOT EXISTS discovery_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,6 +72,7 @@ class Store:
     @contextmanager
     def connection(self):
         db = sqlite3.connect(self.path, timeout=10)
+        db.execute('PRAGMA foreign_keys=ON')
         db.row_factory = sqlite3.Row
         try:
             yield db
@@ -132,13 +136,16 @@ class Store:
                     'payments': 'disabled'}
 
     def lab_event(self, tool: str, identity: str, channel: str,
-                  outcome: str, latency_ms: int, internal: bool = False):
+                  outcome: str, latency_ms: int, internal: bool = False, *, compare: bool = False):
         # No raw tool input, results, URL, secret, CSV, invoice or prompt is persisted.
         with self.connection() as db:
-            db.execute('''INSERT INTO lab_events(at,tool,identity,channel,outcome,internal,latency_ms)
+            event = db.execute('''INSERT INTO lab_events(at,tool,identity,channel,outcome,internal,latency_ms)
                           VALUES(?,?,?,?,?,?,?)''',
                        (int(time.time()), tool, identity, channel, outcome,
                         int(internal), min(60000,max(0,int(latency_ms)))))
+
+            if compare and tool == 'robots_check' and not internal:
+                db.execute('INSERT INTO robots_comparisons(event_id) VALUES(?)', (event.lastrowid,))
 
     def lab_metrics(self, since: int | None = None):
         after = int(since or (time.time() - 30*86400))
@@ -158,12 +165,13 @@ class Store:
                        FROM (SELECT tool,identity,COUNT(DISTINCT DATE(at,'unixepoch')) AS active_days
                              FROM lab_events WHERE at>=? AND internal=0 AND channel='rest'
                              GROUP BY tool,identity) WHERE active_days>=2 GROUP BY tool''',(after,)).fetchall()
+            comparisons = db.execute('''SELECT channel,outcome,count(*) AS calls FROM lab_events AS e\n                JOIN robots_comparisons AS c ON c.event_id=e.id WHERE e.internal=0 AND at>=?\n                GROUP BY channel,outcome ORDER BY channel,outcome''', (after,)).fetchall()
             cve = db.execute('''SELECT COUNT(*) AS n,COUNT(DISTINCT identity) AS estimated_client_ids
                                 FROM events WHERE at>=? AND kind='resolve' ''',(after,)).fetchone()
             return {'window_start_unix':after,'tool_channels':[dict(r) for r in rows],
                     'estimated_rest_returning_network_ids':{r['tool']:r['estimated_rest_returning_network_ids'] for r in repeats},
                     'internal_test_events':{r['tool']:r['n'] for r in internal},
-                    'cve_baseline':dict(cve),
+                    'cve_baseline':dict(cve), 'robots_comparisons':[dict(r) for r in comparisons],
                     'note':'REST unique clients are HMAC network-ID estimates; MCP quotas are shared, see mcp_v2 for new network estimates, so unique MCP agents are unknown. Crawlers are not automatically excluded. No raw payloads are retained.'}
 
     def discovery_event(self, route: str, method: str, identity: str,

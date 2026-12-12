@@ -1,5 +1,7 @@
 # 🤖 AI Micropayment Network (AiMPN)
 
+> [Review robots.txt changes in GitHub Actions](experiments/agent-404/README.md#robots-check-in-github-actions) · [Agent skill](skills/robots-change-review/SKILL.md)
+>
 > **Looking for the free AIBITIOUS 404 LAB MCP server?**  
 > [Launch the tool directory](https://aibitious.com/404/tools/) · [Try live synthetic demos](https://aibitious.com/404/) · [MCP endpoint](https://aibitious.com/404/mcp/) · [REST/OpenAPI](https://aibitious.com/404/docs) · [LAB source and safety notes](experiments/agent-404/README.md).
 >

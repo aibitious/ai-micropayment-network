@@ -1,0 +1,44 @@
+name: AIBITIOUS Robots Check
+description: Compare robots.txt Git blobs offline and report changes in crawler access
+inputs:
+  base:
+    description: Base commit SHA
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: Proposed commit SHA
+    default: ${{ github.event.pull_request.head.sha }}
+  file:
+    description: Path to an existing robots file in both commits
+    default: robots.txt
+  agent:
+    description: Crawler product token
+    default: Googlebot
+  paths:
+    description: One URL path per line, up to 100
+    required: true
+  fail-on-block:
+    description: Fail the step if any previously accessible path becomes blocked
+    default: 'false'
+outputs:
+  checked:
+    description: Number of paths checked
+    value: ${{ steps.diff.outputs.checked }}
+  newly_blocked:
+    description: Number of newly blocked paths
+    value: ${{ steps.diff.outputs.newly_blocked }}
+  newly_allowed:
+    description: Number of reopened paths
+    value: ${{ steps.diff.outputs.newly_allowed }}
+runs:
+  using: composite
+  steps:
+    - id: diff
+      shell: bash
+      env:
+        ROBOTS_FILE: ${{ inputs.file }}
+        ROBOTS_AGENT: ${{ inputs.agent }}
+        ROBOTS_PATHS: ${{ inputs.paths }}
+        ROBOTS_BASE: ${{ inputs.base }}
+        ROBOTS_HEAD: ${{ inputs.head }}
+        ROBOTS_FAIL: ${{ inputs.fail-on-block }}
+      run: python3 -I "$GITHUB_ACTION_PATH/robots_action.py"
