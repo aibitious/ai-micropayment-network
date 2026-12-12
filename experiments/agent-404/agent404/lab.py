@@ -254,12 +254,24 @@ def robots_check(p):
     _fail(isinstance(rules,str) and len(rules)<=14000,"robots_txt must be text of at most 14000 chars")
     _fail(isinstance(agent,str) and 1<=len(agent)<=120,"agent must be a short user-agent string")
     _fail(isinstance(path,str) and path.startswith("/") and len(path)<=2000,"path must start with /")
+    paths=p.get("paths")
+    if paths is not None:
+        _fail("path" not in p and isinstance(paths,list) and 1<=len(paths)<=100,
+              "Supply path or 1 to 100 paths, never both")
+        _fail(all(isinstance(x,str) and x.startswith("/") and len(x)<=2000 for x in paths),
+              "Each path must start with / and be at most 2000 characters")
+    _fail(len(rules.splitlines())<=500,"Supply no more than 500 lines")
     f=[]
     advanced=any("*" in line.split(":",1)[-1] or "$" in line for line in rules.splitlines()
                  if ":" in line and line.lower().strip().startswith(("disallow:","allow:")))
     if advanced:f.append(_finding("complex_patterns","Wildcard and end-anchor semantics may differ across crawlers","warning"))
     parser=RobotFileParser()
     parser.parse(rules.splitlines()[:500])
+    if paths is not None:
+        rows=[{"path":x,"allowed":bool(parser.can_fetch(agent,"https://example.invalid"+x))} for x in paths]
+        return _result("robots_check",f,agent=agent,results=rows,checked=len(rows),
+                       blocked=sum(not row["allowed"] for row in rows),
+                       note="Python RobotFileParser simulation only. No URLs fetched.")
     allowed=bool(parser.can_fetch(agent,"https://example.invalid"+path))
     return _result("robots_check",f,can_fetch_by_parser=allowed,agent=agent,path=path,
                    note="Parser result is not permission to access a service")

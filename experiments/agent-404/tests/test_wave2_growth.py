@@ -63,7 +63,7 @@ def test_32_canonical_pages_and_no_directory_fanout(tmp_path):
         assert c.head('/tools/cve_verify').status_code == 200
         assert c.get('/').text.count('32 free tools') >= 1
         assert '22 offline decision prototypes' in c.get('/llms.txt').text
-        assert c.get('/v1/catalog').json()['version'] == '0.3.0'
+        assert c.get('/v1/catalog').json()['version'] == '0.4.0'
         c.get('/wave2/')
         c.get('/v1/wave2/catalog')
     with sqlite3.connect(db_path) as db:

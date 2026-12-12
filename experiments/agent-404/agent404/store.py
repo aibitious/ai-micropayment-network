@@ -144,7 +144,7 @@ class Store:
         after = int(since or (time.time() - 30*86400))
         with self.connection() as db:
             rows = db.execute('''SELECT tool, channel, COUNT(*) AS calls,
-                         SUM(CASE WHEN outcome IN ('ok','issues') THEN 1 ELSE 0 END) AS completed,
+                         SUM(CASE WHEN outcome IN ('ok','issues','verified','not_verified') THEN 1 ELSE 0 END) AS completed,
                          SUM(CASE WHEN outcome='invalid_input' THEN 1 ELSE 0 END) AS invalid,
                          SUM(CASE WHEN outcome='rate_limited' THEN 1 ELSE 0 END) AS rate_limited,
                          SUM(CASE WHEN outcome='error' THEN 1 ELSE 0 END) AS errors,
@@ -164,7 +164,7 @@ class Store:
                     'estimated_rest_returning_network_ids':{r['tool']:r['estimated_rest_returning_network_ids'] for r in repeats},
                     'internal_test_events':{r['tool']:r['n'] for r in internal},
                     'cve_baseline':dict(cve),
-                    'note':'REST unique clients are HMAC network-ID estimates; MCP uses a shared anonymous bucket, so unique MCP agents are unknown. Crawlers are not automatically excluded. No raw payloads are retained.'}
+                    'note':'REST unique clients are HMAC network-ID estimates; MCP quotas are shared, see mcp_v2 for new network estimates, so unique MCP agents are unknown. Crawlers are not automatically excluded. No raw payloads are retained.'}
 
     def discovery_event(self, route: str, method: str, identity: str,
                         segment: str, campaign: str, status_code: int,
@@ -241,7 +241,7 @@ class Store:
                     'estimated_rest_returning_network_ids':{r['tool']:r['estimated_returning_network_ids'] for r in returns},
                     'estimated_rest_interest_after_launch_network_ids':{r['tool']:r['estimated_network_ids'] for r in interest_after_launch},
                     'internal_test_events':[dict(r) for r in tests],
-                    'note':'HMAC network IDs are not people. MCP uses one shared identity and cannot yield unique agents or return rate. Returns require successful launches on distinct UTC days. Discovery counts are exposures, not users. Interest is self-reported, and linked interest is not payment intent verification.'}
+                    'note':'HMAC network IDs are not people. MCP network estimates available in lab metrics from 0.4.0. Returns require successful launches on distinct UTC days. Discovery counts are exposures, not users. Interest is self-reported, and linked interest is not payment intent verification.'}
 
     def prune(self):
         now = int(time.time())
@@ -253,3 +253,28 @@ class Store:
             db.execute('DELETE FROM results WHERE expires_at<?', (now-7*86400,))
             db.execute('DELETE FROM gaps WHERE last_seen<?', (now-90*86400,))
             db.execute("DELETE FROM counters WHERE bucket LIKE 'day:%' AND bucket<?", (f'day:{time.strftime("%Y%m%d",time.gmtime(now-3*86400))}',))
+
+    def mcp_summary(self):
+        """Post-upgrade only. Excludes old pooled IDs and signed internal tests."""
+        after=int(time.time())-30*86400
+        with self.connection() as db:
+            rows=db.execute("""WITH calls AS (
+                SELECT at,tool,identity,outcome FROM lab_events
+                WHERE channel='mcp' AND internal=0 AND at>=?
+                UNION ALL SELECT at,tool,identity,outcome FROM wave2_events
+                WHERE channel='mcp' AND stage='launch' AND internal=0 AND at>=?
+            ), per_network AS (
+                SELECT tool,identity,count(*) n,
+                    sum(outcome IN ('ok','issues','verified','not_verified')) completed,
+                    sum(outcome='invalid_input') invalid,
+                    count(distinct CASE WHEN outcome IN ('ok','issues','verified','not_verified')
+                        THEN date(at,'unixepoch') END) active
+                FROM calls WHERE identity LIKE 'net:%' OR identity='unknown'
+                GROUP BY tool,identity)
+            SELECT tool,sum(n) calls,sum(completed) completed,sum(invalid) invalid,
+                sum(identity!='unknown') networks,
+                sum(identity!='unknown' AND active>=2) returning_networks,
+                sum(CASE WHEN identity='unknown' THEN n ELSE 0 END) unattributed
+            FROM per_network GROUP BY tool ORDER BY sum(n) DESC""",(after,after)).fetchall()
+            return {'tools':[dict(row) for row in rows],
+                    'note':'From v0.4.0, rolling 30 days. HMAC networks are not agents. Returns require successful use on two UTC dates. Excludes marked tests.'}
