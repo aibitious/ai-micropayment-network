@@ -1,5 +1,5 @@
 name: AIBITIOUS Robots Check
-description: Compare robots.txt Git blobs offline and report changes in crawler access
+description: Check robots.txt against a sitemap or paths and reproduce a sitemap review with Silent Door
 inputs:
   base:
     description: Base commit SHA
@@ -15,7 +15,10 @@ inputs:
     default: Googlebot
   paths:
     description: One URL path per line, up to 100
-    required: true
+    default: ''
+  sitemap:
+    description: Path to the proposed sitemap.xml in Git. Supply either sitemap or paths.
+    default: ''
   fail-on-block:
     description: Fail the step if any previously accessible path becomes blocked
     default: 'false'
@@ -29,6 +32,12 @@ outputs:
   newly_allowed:
     description: Number of reopened paths
     value: ${{ steps.diff.outputs.newly_allowed }}
+  receipt_sha256:
+    description: Offline review digest in sitemap mode
+    value: ${{ steps.diff.outputs.receipt_sha256 }}
+  decision:
+    description: REVIEW_BLOCKS or NO_NEW_BLOCKS
+    value: ${{ steps.diff.outputs.decision }}
 runs:
   using: composite
   steps:
@@ -37,6 +46,7 @@ runs:
       env:
         ROBOTS_FILE: ${{ inputs.file }}
         ROBOTS_AGENT: ${{ inputs.agent }}
+        ROBOTS_SITEMAP: ${{ inputs.sitemap }}
         ROBOTS_PATHS: ${{ inputs.paths }}
         ROBOTS_BASE: ${{ inputs.base }}
         ROBOTS_HEAD: ${{ inputs.head }}
