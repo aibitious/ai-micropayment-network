@@ -1,0 +1,24 @@
+name: Check robots changes
+on:
+  pull_request:
+    paths: ['robots.txt']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: aibitious/ai-micropayment-network/experiments/agent-404@08f2ddc8f8e2baf471ae7caea7eb876768ff1017
+        with:
+          file: robots.txt
+          agent: Googlebot
+          fail-on-block: 'false'
+          paths: |
+            /
+            /products/42
+            /products/public/42
+            /offers/summer
