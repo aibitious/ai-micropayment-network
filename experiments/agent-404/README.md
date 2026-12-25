@@ -1,6 +1,13 @@
 # AIBITIOUS 404 LAB — free, bounded tools for agents and developers
 
-[Batch Robots Check](https://aibitious.com/404/tools/robots_check?src=github) · [32 MCP argument examples](https://aibitious.com/404/v1/examples) · [Python and Node clients](clients/README.md)
+## Robots Check in your browser
+
+Open [the standalone checker](agent404/robots.html) after downloading the HTML file. No build, account or network is required. Paste one or two robots.txt files and a list of paths or a single URL sitemap. Compare up to 1,000 unique paths on one origin across four presets and one custom crawler. Select a cell to inspect the rule and line number. CSV and JSON include all checks, regardless of the current filter. Empty files mean unrestricted crawling. Results simulate rules and cannot establish indexing or server access.
+
+The default Robots Check page displays this local tool once deployed. Use `?lang=pl` for Polish and `?mode=api` for the separate REST playground, where submitted data goes to the API. Browser checks do not increment REST or MCP counters. The API limits are unchanged.
+
+
+[Robots Check](https://aibitious.com/404/tools/robots_check?src=github) · [32 MCP argument examples](https://aibitious.com/404/v1/examples) · [Python and Node clients](clients/README.md)
 
 [Verify a robots.txt change with Silent Door](VERIFIED-REVIEW.md) · [Install the sitemap workflow](examples/silent-door.yml) · [Run the offline example](robots_review.py)
 
