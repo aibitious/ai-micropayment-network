@@ -159,6 +159,8 @@ def create_app(*, db_path: str | None = None, secret: str | None = None,
         identity = client_identity(request)
         internal = bool(admin) and secrets.compare_digest(request.headers.get('x-404-internal-test', ''), admin)
         store.lab_event(slug, identity, 'page', 'view', 0, internal)
+        if slug == 'robots_check' and request.query_params.get('mode') != 'api':
+            return Path(__file__).with_name('robots.html').read_text(encoding='utf-8')
         return web_ui.cve_detail() if slug == 'cve_verify' else web_ui.tool_detail(slug)
 
     @app.head('/wave2/', include_in_schema=False)

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Robots Check · AIBITIOUS 404</title>
+<meta name="description" content="Compare robots.txt rules across search and AI crawlers. Import a sitemap, inspect matching lines and export a report locally.">
+<link rel="canonical" href="https://aibitious.com/404/tools/robots_check">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e36;background:#f3f6f7;font:15px/1.48 system-ui,sans-serif}
+main,nav{max-width:1180px;margin:auto;padding:0 24px}header{background:#102e36;color:white}
+nav,.row,.switches{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{min-height:64px;font-size:13px;letter-spacing:.04em}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.09em}
+.logo{width:24px;height:24px;border:3px solid #6be2c0;border-radius:50%;display:grid;place-items:center}
+.logo:after{content:"";width:6px;height:6px;background:#6be2c0;border-radius:50%}
+.push{margin-left:auto}nav a{color:white}nav button{background:transparent;color:white;border:1px solid #729092;padding:5px 11px}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,4vw,48px);letter-spacing:-.055em;line-height:1.15}
+h2{font-size:20px;letter-spacing:-.03em}.intro{margin:28px 0 22px}.intro p{margin-top:7px;max-width:74ch}
+p,small,.muted{color:#4b636b}small,label,summary,.tag{font-size:13px}
+.tag{color:#156655;font-weight:650}.tag:before{content:"";display:inline-block;background:#138b70;border-radius:50%;width:8px;height:8px;margin-right:6px}
+section,details.help{background:white;border:1px solid #d6e0e2;border-radius:16px;padding:22px;margin-bottom:18px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #becfd1;background:white;border-radius:8px;padding:9px 13px}
+button,select,summary,input[type=checkbox]{cursor:pointer}button,summary,label{font-weight:620}
+button{font-size:14px}button:hover,select:hover{border-color:#168472;color:#08705b;background:#edfaf6}
+.primary{color:white;background:#096854;border-color:#096854;padding:11px 26px}.primary:hover{color:white;background:#075242}
+:focus-visible{outline:3px solid #e8a335;outline-offset:3px}input{min-width:0}input[type=checkbox]{accent-color:#096854;margin:0 6px 0 0;vertical-align:-1px}
+.switches{gap:7px}.switches label{background:#f3f6f7;border-radius:7px;padding:7px 10px;cursor:pointer}.switches label:has(:checked){background:#e5f6ef;color:#135747}
+.switches input[type=text]{font-size:13px;padding:7px 10px;width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:16px;margin:17px 0}
+.grid>div{min-width:0}.grid .row{justify-content:space-between;margin-bottom:7px}
+textarea,code{font:13px/1.55 ui-monospace,Consolas,monospace}textarea{width:100%;display:block;background:#f9fbfc;resize:vertical;min-height:120px;padding:11px;white-space:pre}
+.link{padding:3px 4px;color:#096854;font-size:13px;background:none;border:0;text-decoration:underline;text-underline-offset:3px}
+#note{margin:8px 0 0;font-size:13px;overflow-wrap:anywhere}#notice{white-space:pre-line;color:#93421c;overflow-wrap:anywhere}
+#notice:not(:empty){padding:12px 0 0}#actions{margin-top:18px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:10px}
+.metric{padding:12px 16px;background:#f3f6f7;border-radius:10px;font-size:13px;font-weight:550}
+.metric strong{display:block;font-size:27px;line-height:1.25;letter-spacing:-.04em}
+.deny{color:#99351e;background:#ffede7}.pass{color:#096450;background:#def6ec}
+#filters{margin:14px 0;font-size:13px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th{color:#496269;background:#f5f8f9;font-weight:650}th,td{padding:10px;border-bottom:1px solid #dfe7ea;vertical-align:top}
+td:first-child{min-width:160px;max-width:340px;overflow-wrap:anywhere}td button{font-size:12px;border:1px solid transparent;white-space:nowrap;padding:6px 9px}
+td button[aria-expanded=true]{border-color:currentColor}td button:hover{border-color:currentColor}
+#reason{background:#eff4f6;padding:14px;border-radius:8px;white-space:pre-line;overflow-wrap:anywhere}
+#reason:not([hidden]){margin:12px 0}#overview{margin-top:10px;font-weight:600;overflow-wrap:anywhere}
+.help p{margin-top:10px;max-width:90ch}.help summary{font-size:15px}footer{margin:20px 0 35px;font-size:13px}a{color:#0a6658}
+[hidden]{display:none!important}@media(max-width:680px){main,nav{padding:0 12px}nav{gap:9px;font-size:11px}section,details.help{padding:14px}.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.intro{margin:20px 0 16px}.push{margin-left:0}nav .push{margin-left:auto}#filters>*{max-width:100%}td,th{padding:7px}td:first-child,th:first-child{position:sticky;left:0;background:white;min-width:110px;max-width:132px}#actions .primary{width:100%}}
+@media print{header,#settings,#filters,button.export,.help,footer{display:none}.scroll{overflow:visible}td button{white-space:normal}section,body{background:white;padding:0;border:0}}
+</style></head>
+<body>
+<header><nav><span class="brand"><i class="logo"></i>AIBITIOUS 404</span><span class="push"></span><a id="api" href="https://aibitious.com/404/tools/robots_check?mode=api">API / MCP</a><button id="lang">PL</button></nav></header>
+<main>
+<div class="intro"><div class="row"><h1>Robots Check</h1><span class="tag push" data-pl="Analiza lokalna">Local analysis</span></div>
+<p data-pl="Sprawdź, które strony roboty mogą odwiedzić zgodnie z robots.txt. Porównaj dwie wersje przed publikacją.">See which pages crawlers can visit under robots.txt. Compare two versions before publishing.</p></div>
+<noscript>Enable JavaScript to run the local checker. Włącz JavaScript, aby uruchomić analizę.</noscript>
+<section id="settings">
+<div class="row"><h2 data-pl="Reguły i adresy">Rules and URLs</h2>
+<select id="mode" class="push" aria-label="Mode / Tryb"><option value="diff" data-pl="Porównaj wersje">Compare versions</option><option value="one" data-pl="Sprawdź jeden plik">Check one file</option></select>
+<button id="example" data-pl="Przykład">Example</button><button id="clear" data-pl="Wyczyść">Clear</button></div>
+<p id="note"></p>
+<div class="grid">
+<div id="prior"><div class="row"><label for="before" data-pl="Przed zmianą">Before</label><button class="link" data-load="before" data-pl="Wczytaj plik">Load file</button></div><textarea rows="6" id="before" spellcheck="false"></textarea></div>
+<div><div class="row"><label for="after" id="afterLabel">After</label><button class="link" data-load="after" data-pl="Wczytaj plik">Load file</button></div><textarea rows="6" id="after" spellcheck="false"></textarea></div>
+<div><div class="row"><label for="paths" data-pl="Adresy lub ścieżki">URLs or paths</label><button class="link" data-load="paths" data-pl="Wczytaj XML / TXT">Load XML / TXT</button></div><textarea rows="6" id="paths" spellcheck="false" placeholder="/&#10;/products/"></textarea></div>
+</div>
+<div class="switches" id="bots"></div>
+<p id="limits"><small data-pl="Do 1000 adresów z jednej witryny, każdy w osobnym wierszu. Możesz też wkleić sitemap.xml. Pliki zostają w przeglądarce.">Up to 1,000 URLs from one site, one per line. You can also paste sitemap.xml. Files stay in your browser.</small></p>
+<div class="row" id="actions"><button id="run" class="primary">Compare access</button><button id="copy" class="link" data-pl="Skopiuj poprzednie reguły do nowej wersji">Copy before to after</button></div>
+<div id="notice" role="alert"></div></section>
+<section id="report" hidden>
+<div class="row"><h2 data-pl="Wynik analizy">Analysis results</h2><button class="export push" id="csv" data-pl="Pobierz CSV">Download CSV</button><button class="export" id="json" data-pl="Pobierz JSON">Download JSON</button></div>
+<p id="overview" aria-live="polite"></p><div class="metrics" id="metrics"></div>
+<div id="filters" class="row"><select id="filter" aria-label="Filter / Filtr"></select><input id="find" type="search" aria-label="Find / Szukaj"><span id="shown"></span></div>
+<p><small data-pl="Kliknij wynik, żeby zobaczyć regułę i numer wiersza. Eksport obejmuje wszystkie wyniki.">Click a result for the matching rule and line number. Exports include all results.</small></p>
+<div id="reason" role="status" hidden></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="row" id="pages"><button id="prev" data-pl="Wstecz">Previous</button><span id="page"></span><button id="next" data-pl="Dalej">Next</button></div>
+</section>
+<details class="help"><summary data-pl="Jak czytać wyniki i skąd wziąć pliki?">How to read results and find your files</summary>
+<p data-pl="Otwórz /robots.txt w swojej domenie. Skopiuj treść do formularza i dodaj ścieżki, np. /kontakt. Jeśli w pliku jest wpis Sitemap, możesz zapisać wskazaną mapę i wczytać ją tutaj. Wybierz mapę URL, a nie indeks map.">Open /robots.txt on your domain. Paste its contents and add paths like /contact. If you see a Sitemap entry, save that URL list and load it here. Choose a URL set, not a sitemap index.</p>
+<p data-pl="Googlebot i Bingbot obsługują wyszukiwarki. OAI-SearchBot służy do wyszukiwania w ChatGPT, a GPTBot pobiera treści na potrzeby trenowania modeli. Ich reguły można ustawić oddzielnie.">Googlebot and Bingbot serve search engines. OAI-SearchBot serves ChatGPT search. GPTBot crawls for model training. You can configure them separately.</p>
+<p data-pl="Wybieramy grupy o dokładnej nazwie robota, a w razie ich braku grupę *. Wygrywa najbardziej szczegółowa reguła, przy remisie Allow. Pusty plik oznacza brak ograniczeń. Każdy robot może interpretować szczegóły inaczej.">Exact crawler groups take priority over the * group. The most specific rule wins, with Allow winning ties. An empty file has no restrictions. Crawler implementations may differ.</p>
+<p data-pl="To symulacja. Nie sprawdza serwera, noindex ani faktycznego indeksowania. Blokada w robots.txt nie chroni prywatnych danych.">This is a simulation. It does not check the server, noindex or actual indexing. Robots.txt cannot protect private data.</p>
+</details><footer class="row"><span data-pl="Wyniki dotyczą wyłącznie podanych reguł i adresów.">Results cover only the rules and URLs you provide.</span><a class="push" href="https://aibitious.com/404/tools/">AIBITIOUS 404 LAB ↗</a></footer>
+</main>
+<script id="engine">
+'use strict';
+function normalize(s){
+  return encodeURI(s).replace(/%25/g,'%').replace(/%([a-f0-9]{2})/gi,(m,h)=>{
+    const c=String.fromCharCode(parseInt(h,16));
+    return /^[a-z0-9._~-]$/i.test(c)?c:m.toUpperCase();
+  });
+}
+function parseRules(text,t){
+  const lines=text.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+  if(text.length>100000 || lines.length>2500) throw Error(t('Limit per file is 100,000 characters and 2,500 lines.','Limit pliku to 100 000 znaków i 2500 wierszy.'));
+  if(/^\s*</.test(text)) throw Error(t('Expected robots.txt, got markup.','Oczekiwano robots.txt, wklejono HTML lub XML.'));
+  const groups=[], warnings=[];
+  let group,started=false;
+  lines.forEach((raw,i)=>{
+    const s=raw.split('#',1)[0].trim();
+    if(!s)return;
+    const k=s.indexOf(':'), key=s.slice(0,k).trim().toLowerCase(), value=s.slice(k+1).trim();
+    const warn=()=>warnings.push(i+1);
+    if(k<1)return warn();
+    if(key==='user-agent'){
+      if(!value)return warn();
+      if(!group||started){group={names:[],rules:[]}; groups.push(group);started=false}
+      group.names.push(value.toLowerCase());return;
+    }
+    if(!['allow','disallow'].includes(key)){
+      if(!['sitemap','crawl-delay','host','request-rate','clean-param'].includes(key))warn();
+      return;
+    }
+    if(!group)return warn();
+    started=true;
+    if(!value)return;
+    if(!value.startsWith('/'))return warn();
+    if(value.length>2048)throw Error(t('Rule longer than 2,048 characters at line ','Reguła dłuższa niż 2048 znaków w wierszu ')+(i+1));
+    const pattern=normalize(value), end=pattern.endsWith('$');
+    let stem=end?pattern.slice(0,-1):pattern;
+    if(!end)while(stem.endsWith('*'))stem=stem.slice(0,-1);
+    group.rules.push({parts:stem.split(/\*+/),end,weight:stem.length+Number(end),
+      allow:key==='allow',line:i+1,rule:(key==='allow'?'Allow: ':'Disallow: ')+value});
+  });
+  if(!groups.length && warnings.length)throw Error(t('No valid User-agent group.','Brak prawidłowej grupy User-agent.'));
+  return {groups,warnings};
+}
+function selectRules(file,agent){
+  const name=agent.toLowerCase(), exact=file.groups.some(g=>g.names.includes(name));
+  const token=exact?name:'*';
+  const rules=file.groups.filter(g=>g.names.includes(token)).flatMap(g=>g.rules);
+  rules.sort((a,b)=>b.weight-a.weight||Number(b.allow)-Number(a.allow));
+  return {token,rules};
+}
+function matches(path,{parts,end}){
+  if(!path.startsWith(parts[0]))return false;
+  if(parts.length===1)return !end||path===parts[0];
+  let pos=parts[0].length,limit=path.length;
+  if(end){
+    if(!path.endsWith(parts.at(-1)))return false;
+    limit-=parts.at(-1).length;
+    if(limit<pos)return false;
+  }
+  for(let i=1;i<parts.length-Number(end);i++){
+    const at=path.indexOf(parts[i],pos);
+    if(at<0||at+parts[i].length>limit)return false;
+    pos=at+parts[i].length;
+  }
+  return true;
+}
+function decision(path,{token,rules}){
+  if(path==='/robots.txt')return {allow:true,line:null,rule:'robots.txt',token:null};
+  for(const r of rules)if(matches(path,r))return {allow:r.allow,line:r.line,rule:r.rule,token};
+  return {allow:true,line:null,rule:null,token};
+}
+function targets(raw,t){
+  if(raw.length>2000000)throw Error(t('The URL list is too large.','Za duża lista adresów.'));
+  let lines=raw.trim().split(/\r\n?|\n/),xml=raw.trim().startsWith('<');
+  if(xml){
+    if(/<!DOCTYPE|<!ENTITY/i.test(raw))throw Error(t('DTD and entities are unsupported.','Deklaracje DTD i encji są niedozwolone.'));
+    const doc=new DOMParser().parseFromString(raw.trim(),'application/xml');
+    const root=doc.documentElement;
+    if(root.localName==='sitemapindex')throw Error(t('Open one child sitemap from this index.','To indeks map. Wczytaj jedną z wymienionych map adresów.'));
+    if(root.localName!=='urlset'||doc.querySelector('parsererror'))throw Error(t('Invalid sitemap XML.','Nieprawidłowy plik sitemap.xml.'));
+    lines=Array.from(root.children).filter(el=>el.localName==='url').map(el=>{
+      const loc=Array.from(el.children).filter(k=>k.localName==='loc');
+      if(loc.length!==1||!loc[0].textContent.trim())throw Error(t('Missing or duplicate loc.','Brak elementu loc lub powtórzony loc.'));
+      return loc[0].textContent;
+    });
+  }
+  const paths=new Map();
+  let origin='',count=0;
+  for(let x of lines){
+    x=x.trim();if(!x)continue;
+    count++;
+    const bad=()=>{throw Error(t('Invalid path or HTTP(S) URL at item ','Niepoprawna ścieżka lub adres HTTP(S) w pozycji ')+count)};
+    if(/[\x00-\x1f\\]/.test(x)||x.startsWith('//'))bad();
+    if(/^https?:\/\//i.test(x)){
+      let url;
+      try{url=new URL(x)}catch{bad()}
+      if(url.username||url.password)bad();
+      if(origin&&origin!==url.origin)throw Error(t('Use one protocol, host and port per check.','Adresy muszą mieć ten sam protokół, host i port.'));
+      origin=url.origin;x=url.pathname+url.search;
+    }else if(xml||!x.startsWith('/'))bad();
+    x=x.split('#',1)[0];if(x.length>2000)bad();
+    const normal=normalize(x);
+    if(!paths.has(normal))paths.set(normal,x);
+    if(paths.size>1000)throw Error(t('Limit of 1,000 unique paths exceeded. Split the list.','Przekroczono 1000 różnych ścieżek. Podziel listę.'));
+  }
+  if(!paths.size)throw Error(t('Enter at least one path.','Podaj co najmniej jedną ścieżkę.'));
+  return {origin,count,paths};
+}
+function check(old,now,list,bots,t){
+  const profiles=bots.map(agent=>({agent,before:old&&selectRules(old,agent),after:selectRules(now,agent)}));
+  const cost=profiles.reduce((sum,p)=>sum+[p.before,p.after].filter(Boolean).reduce((n,g)=>n+g.rules.reduce((k,r)=>k+r.parts.length,0),0),0);
+  if(list.paths.size*cost>6000000)throw Error(t('Too many rule comparisons. Reduce paths or crawlers.','Zbyt wiele porównań. Ogranicz liczbę ścieżek lub robotów.'));
+  return Array.from(list.paths,([normal,path])=>({path,cells:profiles.map(p=>{
+    const before=p.before&&decision(normal,p.before),after=decision(normal,p.after);
+    const status=before&&before.allow!==after.allow?(after.allow?'opened':'blocked'):(after.allow?'allowed':'denied');
+    return {agent:p.agent,before,after,status};
+  })}));
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let pl=new URLSearchParams(location.search).get('lang')==='pl'||(!location.search.includes('lang=')&&navigator.language.startsWith('pl'));
+const t=(en,pol)=>pl?pol:en;
+const demo={before:'User-agent: *\nDisallow: /admin/\nDisallow: /offers/',
+ after:'User-agent: *\nDisallow: /admin/\nDisallow: /products/\nAllow: /products/public/\nUser-agent: GPTBot\nDisallow: /',
+ paths:'/\n/products/42\n/products/public/42\n/offers/summer\n/admin/settings'};
+const botNames=['Googlebot','Bingbot','OAI-SearchBot','GPTBot'];
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+for(const name of botNames){
+  const label=node('label'),box=node('input');box.type='checkbox';box.checked=true;box.value=name;
+  label.append(box,name);$('bots').append(label);
+}
+const custom=node('input');custom.type='text';custom.id='custom';custom.maxLength=120;$('bots').append(custom);
+let data=null,page=0,revision=0,sample=false,active=null;
+const diff=()=>$('mode').value==='diff';
+const statusLabels=()=>({blocked:t('New block','Nowa blokada'),opened:t('Reopened','Odblokowano'),allowed:t('Allowed','Dostęp'),denied:t('Blocked','Blokada')});
+function translate(){
+  document.documentElement.lang=pl?'pl':'en';$('lang').textContent=pl?'EN':'PL';
+  document.querySelectorAll('[data-pl]').forEach(e=>{
+    e.dataset.en??=e.textContent;e.textContent=pl?e.dataset.pl:e.dataset.en;
+  });
+  custom.placeholder=t('Other bot or *','Inny robot lub *');custom.setAttribute('aria-label',custom.placeholder);
+  $('find').placeholder=t('Find path','Szukaj ścieżki');
+  $('prior').hidden=$('copy').hidden=!diff();
+  $('afterLabel').textContent=diff()?t('After','Po zmianie'):'robots.txt';
+  $('run').textContent=diff()?t('Compare access','Porównaj dostęp'):t('Check access','Sprawdź dostęp');
+  $('note').textContent=sample?t('Sample data · Edit the fields to test your site.','Dane przykładowe · Zmień treść pól, aby sprawdzić swoją witrynę.'):'';
+}
+function invalidate(){
+  revision++;data=null;sample=false;$('note').textContent='';$('report').hidden=true;$('notice').textContent='';
+}
+function reset(example){
+  invalidate();sample=example;
+  for(const k of Object.keys(demo))$(k).value=example?demo[k]:'';
+  $('mode').value=example?'diff':'one';custom.value='';
+  document.querySelectorAll('#bots input[type=checkbox]').forEach(x=>x.checked=true);
+  translate();if(example)run();
+}
+function run(){
+  revision++;$('report').hidden=true;$('notice').textContent='';data=null;
+  try{
+    const bots=Array.from(document.querySelectorAll('#bots input:checked'),x=>x.value);
+    const name=custom.value.trim();
+    if(name&&!/^(?:\*|[A-Za-z][A-Za-z0-9._-]{0,119})$/.test(name))throw Error(t('Use a single bot name, e.g. Applebot.','Wpisz jedną nazwę robota, np. Applebot.'));
+    if(name&&!bots.some(x=>x.toLowerCase()===name.toLowerCase()))bots.push(name);
+    if(!bots.length)throw Error(t('Choose a crawler.','Wybierz robota.'));
+    const list=targets($('paths').value,t),old=diff()?parseRules($('before').value,t):null,now=parseRules($('after').value,t);
+    const rows=check(old,now,list,bots,t),warnings=[];
+    for(const [label,file] of [[t('Before','Przed'),old],[$('afterLabel').textContent,now]]){
+      if(file?.warnings.length)warnings.push(label+t(' — ignored lines ',' — pominięte wiersze ')+file.warnings.slice(0,12).join(', ')+(file.warnings.length>12?'…':''));
+      if(file&&!file.groups.length)warnings.push(label+t(' — no groups, default access.',' — brak grup, domyślny dostęp.'));
+    }
+    $('notice').textContent=warnings.join('\n');
+    data={origin:list.origin,checked:rows.length,duplicates:list.count-rows.length,bots,rows,warnings};
+    const cells=rows.flatMap(r=>r.cells),blocked=cells.filter(c=>!c.after.allow).length;
+    const count=status=>cells.filter(c=>c.status===status).length;
+    $('metrics').replaceChildren();
+    function metric(n,label,cls=''){
+      const box=node('div',null,'metric '+cls);box.append(node('strong',n),label);$('metrics').append(box);
+    }
+    metric(rows.length,t('Unique paths','Unikalne ścieżki'));
+    metric(cells.length,t('Path × crawler checks','Sprawdzenia adres × robot'));
+    if(diff()){
+      metric(count('blocked'),t('New blocks','Nowe blokady'),count('blocked')?'deny':'');
+      metric(count('opened'),t('Reopened','Odblokowania'),'pass');
+    }else{
+      metric(blocked,t('Blocked','Blokady'),blocked?'deny':'');
+      metric(cells.length-blocked,t('Allowed','Dozwolone'),'pass');
+    }
+    const affected=rows.filter(r=>r.cells.some(c=>diff()?c.status==='blocked':!c.after.allow)).length;
+    $('overview').textContent=(sample?t('Example · ','Przykład · '):'')+(list.origin?list.origin+' · ':'')+
+      (diff()?t('Paths with a new block for at least one crawler','Adresy z nową blokadą dla co najmniej jednego robota'):t('Paths blocked for at least one crawler','Adresy z blokadą dla co najmniej jednego robota'))+
+      ' — '+affected+' / '+rows.length+(data.duplicates?t(' · duplicates removed ',' · pominięte duplikaty ')+data.duplicates:'');
+    const filters={all:t('All paths','Wszystkie adresy'),...(diff()?{changes:t('Changes','Zmiany'),blocked:t('New blocks','Nowe blokady'),opened:t('Reopened','Odblokowane')}:{}),deny:t('Any block now','Obecne blokady'),pass:t('Allowed for all','Dostęp dla wszystkich')};
+    $('filter').replaceChildren(...Object.entries(filters).map(([v,label])=>new Option(label,v)));
+    $('find').value='';page=0;$('report').hidden=false;render();
+  }catch(e){$('notice').textContent=e.message}
+}
+function explain(button,path,cell){
+  const fmt=d=>(d.allow?t('Allowed','Dostęp'):t('Blocked','Blokada'))+' · '+(d.rule||t('No matching rule','Brak pasującej reguły'))+
+    (d.line?t(' (line ',' (wiersz ')+d.line+')':'')+(d.token?' · User-agent: '+d.token:'');
+  const same=active===button;
+  active?.setAttribute('aria-expanded','false');
+  active=same?null:button;$('reason').hidden=same;
+  if(same)return;
+  button.setAttribute('aria-expanded','true');
+  $('reason').textContent=cell.agent+' · '+path+'\n'+(cell.before?t('Before — ','Przed — ')+fmt(cell.before)+'\n'+t('After — ','Po — '):'')+fmt(cell.after);
+  $('reason').scrollIntoView({block:'nearest'});
+}
+function render(){
+  active=null;$('reason').hidden=true;
+  const filter=$('filter').value, q=$('find').value.toLowerCase();
+  const rows=data.rows.filter(r=>r.path.toLowerCase().includes(q)&&(filter==='all'||(filter==='pass'?r.cells.every(c=>c.after.allow):
+    r.cells.some(c=>filter==='deny'?!c.after.allow:filter==='changes'?['blocked','opened'].includes(c.status):c.status===filter))));
+  $('shown').textContent=rows.length+' / '+data.checked;
+  const tr=node('tr');for(const name of [t('Path','Ścieżka'),...data.bots])tr.append(node('th',name));
+  $('head').replaceChildren(tr);$('rows').replaceChildren();
+  const labels=statusLabels();
+  for(const r of rows.slice(page*50,page*50+50)){
+    const row=node('tr');row.append(node('td',r.path));
+    for(const c of r.cells){
+      const td=node('td'),b=node('button',labels[c.status],c.after.allow?'pass':'deny');
+      b.setAttribute('aria-label',c.agent+' '+r.path+' '+labels[c.status]);b.setAttribute('aria-expanded','false');
+      b.onclick=()=>explain(b,r.path,c);td.append(b);row.append(td);
+    }
+    $('rows').append(row);
+  }
+  $('pages').hidden=rows.length<=50;$('prev').disabled=!page;$('next').disabled=(page+1)*50>=rows.length;
+  $('page').textContent=(page+1)+' / '+Math.ceil(rows.length/50);
+}
+function download(csv){
+  let body;
+  if(csv){
+    const quote=x=>'"'+String(x??'').replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+    const lines=[['origin','path','agent','status','prior_allowed','prior_rule','prior_line','allowed','rule','line','warnings']];
+    for(const r of data.rows)for(const c of r.cells)lines.push([data.origin,r.path,c.agent,c.status,c.before?.allow,c.before?.rule,c.before?.line,c.after.allow,c.after.rule,c.after.line,data.warnings.join(' | ')]);
+    body='\uFEFF'+lines.map(row=>row.map(quote).join(',')).join('\r\n');
+  }else body=JSON.stringify(data,null,2);
+  const a=node('a');a.download='robots-check.'+(csv?'csv':'json');
+  a.href=URL.createObjectURL(new Blob([body],{type:csv?'text/csv;charset=utf-8':'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('settings').addEventListener('input',invalidate);
+$('mode').onchange=()=>{invalidate();translate()};
+$('lang').onclick=()=>{pl=!pl;translate();if(data)run();else $('notice').textContent=''};
+$('run').onclick=()=>{run();(data?$('report'):$('notice')).scrollIntoView({block:'nearest'})};
+$('clear').onclick=()=>reset(false);$('example').onclick=()=>reset(true);
+$('copy').onclick=()=>{invalidate();$('after').value=$('before').value};
+$('filter').onchange=$('find').oninput=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+$('json').onclick=()=>download(false);$('csv').onclick=()=>download(true);
+document.querySelectorAll('[data-load]').forEach(button=>button.onclick=()=>{
+  const id=button.dataset.load, input=node('input');input.type='file';input.accept=id==='paths'?'.xml,.txt':'.txt';
+  input.onchange=async()=>{
+    const file=input.files[0];if(!file)return;
+    invalidate();const ticket=revision;
+    try{
+      if(file.size>(id==='paths'?2000000:400000))throw Error(t('File too large.','Za duży plik.'));
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+      if(ticket!==revision)return;
+      $(id).value=text;
+    }catch(e){if(ticket===revision)$('notice').textContent=t('Could not load UTF-8 file. ','Nie udało się wczytać pliku UTF-8. ')+e.message}
+  };
+  input.click();
+});
+reset(true);
+</script>
+</body></html>
